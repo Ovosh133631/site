@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в админ панель</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <h1>Админ Панель</h1>
+            <p class="subtitle">Введите ключ доступа</p>
+            <form id="loginForm">
+                <input type="text" id="accessKey" placeholder="Ключ доступа" required autocomplete="off">
+                <button type="submit">Войти</button>
+            </form>
+            <div id="error" class="error-msg" style="display:none;"></div>
+        </div>
+    </div>
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const key = document.getElementById("accessKey").value;
+            const errDiv = document.getElementById("error");
+            try {
+                const res = await fetch("/api/login", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({key})
+                });
+                const data = await res.json();
+                if (data.status === "ok") {
+                    window.location.href = "/admin";
+                } else {
+                    errDiv.textContent = data.message || "Ошибка входа";
+                    errDiv.style.display = "block";
+                }
+            } catch {
+                errDiv.textContent = "Сервер недоступен";
+                errDiv.style.display = "block";
+            }
+        });
+    </script>
+</body>
+</html>

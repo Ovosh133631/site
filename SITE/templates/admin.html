@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ Панель — HWID</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="admin-container">
+        <header>
+            <h1>Админ Панель</h1>
+            <button id="logoutBtn" class="btn btn-logout">Выйти</button>
+        </header>
+
+        <div class="actions">
+            <button class="btn btn-ban" onclick="openModal('ban')">Забанить юзера</button>
+            <button class="btn btn-grant" onclick="openModal('grant')">Выдать подписку</button>
+            <button class="btn btn-revoke" onclick="openModal('revoke')">Удалить подписку</button>
+            <button class="btn btn-delete" onclick="openModal('delete')">Удалить юзера</button>
+        </div>
+
+        <div class="users-section">
+            <h2>Список пользователей</h2>
+            <button class="btn btn-refresh" onclick="loadUsers()">Обновить</button>
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>HWID</th>
+                        <th>Подписка</th>
+                        <th>Статус</th>
+                        <th>Дата</th>
+                    </tr>
+                </thead>
+                <tbody id="usersBody">
+                    <tr><td colspan="4">Загрузка...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="modal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <h3 id="modalTitle"></h3>
+            <input type="text" id="modalInput" placeholder="Введите HWID">
+            <div class="modal-actions">
+                <button id="modalConfirm" class="btn btn-confirm">Добавить</button>
+                <button class="btn btn-cancel" onclick="closeModal()">Отмена</button>
+            </div>
+            <div id="modalMsg" class="modal-msg" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

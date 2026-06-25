@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверка HWID</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="check-container">
+        <div class="check-box">
+            <h1>Проверка подписки</h1>
+            <p class="subtitle">Введите ваш Hardware ID</p>
+            <form id="checkForm">
+                <input type="text" id="hwidInput" placeholder="HWID" required autocomplete="off">
+                <button type="submit">Проверить</button>
+            </form>
+            <div id="result" class="result-msg" style="display:none;"></div>
+        </div>
+    </div>
+    <script>
+        document.getElementById("checkForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const hwid = document.getElementById("hwidInput").value.trim();
+            const resultDiv = document.getElementById("result");
+            try {
+                const res = await fetch("/api/check", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({hwid})
+                });
+                const data = await res.json();
+                resultDiv.style.display = "block";
+                if (data.status === "ok") {
+                    resultDiv.className = "result-msg result-ok";
+                    resultDiv.textContent = "Подписка активна. Доступ разрешен.";
+                } else if (data.status === "banned") {
+                    resultDiv.className = "result-msg result-error";
+                    resultDiv.textContent = "Вы забанены. Доступ запрещен.";
+                } else if (data.status === "no_subscription") {
+                    resultDiv.className = "result-msg result-error";
+                    resultDiv.textContent = "Нет активной подписки. Доступ запрещен.";
+                } else {
+                    resultDiv.className = "result-msg result-error";
+                    resultDiv.textContent = "HWID не найден. Доступ запрещен.";
+                }
+            } catch {
+                resultDiv.style.display = "block";
+                resultDiv.className = "result-msg result-error";
+                resultDiv.textContent = "Сервер недоступен.";
+            }
+        });
+    </script>
+</body>
+</html>
